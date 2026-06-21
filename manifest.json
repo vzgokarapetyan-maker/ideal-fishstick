@@ -1,0 +1,19 @@
+{
+  "name": "Ցուլեր և Կովեր",
+  "short_name": "Ցուլ & Կով",
+  "description": "Bulls and Cows թվային հանելուկ",
+  "start_url": "./bulls-and-cows.html",
+  "display": "standalone",
+  "background_color": "#0d0d0f",
+  "theme_color": "#0d0d0f",
+  "orientation": "portrait",
+  "lang": "hy",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='80' fill='%230d0d0f'/><text y='320' x='256' text-anchor='middle' font-size='300' font-family='serif'>🐂</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ցուլեր և Կովեր</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0d0d0f;
+    --surface:   #15151a;
+    --border:    #252530;
+    --muted:     #3a3a48;
+    --text-dim:  #6b6b82;
+    --text:      #c8c8dc;
+    --text-hi:   #eeeef5;
+    --bull-c:    #4ecb8d;   /* green  – correct position */
+    --cow-c:     #f09a3e;   /* orange – wrong position   */
+    --accent:    #9b6dff;
+    --accent-lo: rgba(155,109,255,.12);
+    --win:       #4ecb8d;
+    --danger:    #e05c5c;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+    --r: 10px;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 24px 16px 56px;
+  }
+
+  /* ── Header ── */
+  header { text-align: center; margin-bottom: 28px; }
+  .logo {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .18em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-family: var(--mono);
+    font-size: clamp(26px, 6vw, 40px);
+    font-weight: 700;
+    color: var(--text-hi);
+    letter-spacing: -.02em;
+  }
+  h1 span { color: var(--accent); }
+
+  /* ── Setup ── */
+  #setup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    max-width: 380px;
+  }
+  .setup-label {
+    font-size: 12px;
+    letter-spacing: .12em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+  .digit-picker { display: flex; gap: 10px; }
+  .digit-btn {
+    width: 72px; height: 72px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--r);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .digit-btn:hover { border-color: var(--muted); background: #1c1c24; }
+  .digit-btn.active { border-color: var(--accent); background: var(--accent-lo); color: var(--accent); }
+
+  .start-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: var(--r);
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .15s, transform .1s;
+  }
+  .start-btn:hover { opacity: .88; }
+  .start-btn:active { transform: scale(.98); }
+
+  /* ── Legend / rules ── */
+  .rules {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px 18px;
+  }
+  .rules-title {
+    font-size: 11px;
+    letter-spacing: .14em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .rule { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; color: var(--text-dim); }
+  .rule:last-child { margin-bottom: 0; }
+  .rule-chip {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    border-radius: 5px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .chip-bull { background: rgba(78,203,141,.18); color: var(--bull-c); }
+  .chip-cow  { background: rgba(240,154,62,.18);  color: var(--cow-c);  }
+
+  /* ── Game wrapper ── */
+  #game { display: none; width: 100%; max-width: 500px; flex-direction: column; gap: 16px; }
+
+  /* Stats bar */
+  .stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 12px 20px;
+  }
+  .stat { text-align: center; }
+  .stat-val { font-family: var(--mono); font-size: 20px; font-weight: 700; color: var(--text-hi); line-height: 1; }
+  .stat-lbl { font-size: 10px; letter-spacing: .1em; color: var(--text-dim); margin-top: 3px; text-transform: uppercase; }
+  .stat-div { width: 1px; height: 32px; background: var(--border); }
+
+  /* Input area */
+  .input-area { display: flex; gap: 8px; align-items: stretch; }
+  .guess-input {
+    flex: 1;
+    padding: 13px 16px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--r);
+    color: var(--text-hi);
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: .22em;
+    outline: none;
+    transition: border-color .15s;
+    text-align: center;
+    min-width: 0;
+  }
+  .guess-input::placeholder { color: var(--muted); font-size: 15px; letter-spacing: .04em; }
+  .guess-input:focus { border-color: var(--accent); }
+  .guess-input.shake { animation: shake .3s ease; border-color: var(--danger); }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)} 60%{transform:translateX(5px)}
+  }
+
+  .icon-btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 50px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--r);
+    background: var(--surface);
+    color: var(--text-dim);
+    font-size: 18px;
+    cursor: pointer;
+    transition: border-color .15s, color .15s, background .15s;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { border-color: var(--muted); color: var(--text-hi); background: #1c1c24; }
+
+  .submit-btn {
+    padding: 13px 20px;
+    border: none;
+    border-radius: var(--r);
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 20px;
+    cursor: pointer;
+    transition: opacity .15s, transform .1s;
+    flex-shrink: 0;
+  }
+  .submit-btn:hover { opacity: .85; }
+  .submit-btn:active { transform: scale(.96); }
+
+  .error-msg { font-size: 12px; color: var(--danger); text-align: center; min-height: 14px; }
+
+  /* Action bar (hint + give-up) */
+  .action-bar { display: flex; gap: 8px; }
+  .action-btn {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: var(--r);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity .15s, background .15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .hint-btn {
+    border: 1.5px solid var(--accent);
+    background: var(--accent-lo);
+    color: var(--accent);
+  }
+  .hint-btn:hover { opacity: .8; }
+  .hint-btn:disabled { opacity: .35; cursor: default; }
+
+  .giveup-btn {
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+  }
+  .giveup-btn:hover { border-color: var(--danger); color: var(--danger); background: rgba(224,92,92,.07); }
+
+  /* Hint box */
+  .hint-box {
+    display: none;
+    background: var(--surface);
+    border: 1px solid rgba(155,109,255,.3);
+    border-radius: var(--r);
+    padding: 14px 16px;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .hint-box.visible { display: flex; animation: fadeIn .2s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+  .hint-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .hint-text { font-size: 13px; color: var(--text); line-height: 1.55; }
+  .hint-text strong { color: var(--accent); font-family: var(--mono); }
+
+  /* History */
+  .history { display: flex; flex-direction: column; gap: 8px; }
+  .history-hdr { font-size: 11px; letter-spacing: .12em; color: var(--text-dim); text-transform: uppercase; }
+  .history-list {
+    display: flex; flex-direction: column; gap: 6px;
+    max-height: 360px; overflow-y: auto; padding-right: 2px;
+  }
+  .history-list::-webkit-scrollbar { width: 3px; }
+  .history-list::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 2px; }
+
+  .hist-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    animation: slideIn .2s ease;
+  }
+  @keyframes slideIn { from{opacity:0;transform:translateY(-5px)} to{opacity:1;transform:translateY(0)} }
+
+  .hist-idx { font-family: var(--mono); font-size: 10px; color: var(--text-dim); width: 16px; flex-shrink: 0; }
+
+  /* Colored digit tiles */
+  .digit-tiles { display: flex; gap: 4px; flex: 1; }
+  .dtile {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 700;
+    width: 28px; height: 28px;
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid var(--border);
+    color: var(--text-dim);
+    background: transparent;
+    transition: none;
+  }
+  .dtile.bull {
+    background: rgba(78,203,141,.14);
+    border-color: rgba(78,203,141,.4);
+    color: var(--bull-c);
+  }
+  .dtile.cow {
+    background: rgba(240,154,62,.13);
+    border-color: rgba(240,154,62,.38);
+    color: var(--cow-c);
+  }
+
+  .hist-badges { display: flex; gap: 6px; flex-shrink: 0; }
+  .badge {
+    display: flex; align-items: center; gap: 4px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-bull { background: rgba(78,203,141,.13); color: var(--bull-c); }
+  .badge-cow  { background: rgba(240,154,62,.13);  color: var(--cow-c);  }
+  .bdot { width: 5px; height: 5px; border-radius: 50%; }
+  .bdot-bull { background: var(--bull-c); }
+  .bdot-cow  { background: var(--cow-c);  }
+
+  /* Win / Surrender screen */
+  #end-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 28px 22px;
+    text-align: center;
+  }
+  .end-emoji { font-size: 44px; line-height: 1; }
+  .end-title { font-family: var(--mono); font-size: 20px; font-weight: 700; }
+  .end-sub { color: var(--text-dim); font-size: 13px; }
+  .end-number {
+    font-family: var(--mono);
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--text-hi);
+    letter-spacing: .22em;
+    padding: 10px 22px;
+    border-radius: 8px;
+  }
+  .end-number.win-num { background: rgba(78,203,141,.08); border: 1px solid rgba(78,203,141,.22); color: var(--win); }
+  .end-number.lose-num { background: rgba(224,92,92,.07); border: 1px solid rgba(224,92,92,.22); color: var(--danger); }
+
+  .play-again-btn {
+    padding: 12px 28px;
+    border: 1.5px solid var(--accent);
+    border-radius: var(--r);
+    background: transparent;
+    color: var(--accent);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .play-again-btn:hover { background: var(--accent-lo); }
+
+  /* ── Setting toggle ── */
+  .setting-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 13px 16px;
+  }
+  .setting-label { font-size: 13px; color: var(--text); }
+  .setting-label span { display: block; font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  .toggle {
+    position: relative;
+    width: 40px; height: 22px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .toggle-track {
+    position: absolute; inset: 0;
+    background: var(--muted);
+    border-radius: 11px;
+    transition: background .2s;
+  }
+  .toggle input:checked + .toggle-track { background: var(--accent); }
+  .toggle-thumb {
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 16px; height: 16px;
+    background: #fff;
+    border-radius: 50%;
+    transition: left .2s;
+    pointer-events: none;
+  }
+  .toggle input:checked ~ .toggle-thumb { left: 21px; }
+
+  /* plain number in history (no color tiles) */
+  .hist-plain {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-hi);
+    flex: 1;
+    letter-spacing: .16em;
+  }
+
+  @media (max-width: 400px) {
+    .dtile { width: 24px; height: 24px; font-size: 13px; }
+    .badge { font-size: 10px; padding: 2px 7px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Թվային Հանելուկ</div>
+  <h1>Ցուլեր <span>&</span> Կովեր</h1>
+</header>
+
+<!-- ══ SETUP ══ -->
+<div id="setup">
+  <div class="setup-label">Ընտրեք նիշերի քանակը</div>
+  <div class="digit-picker">
+    <button class="digit-btn active" data-d="4">4</button>
+    <button class="digit-btn" data-d="5">5</button>
+    <button class="digit-btn" data-d="6">6</button>
+  </div>
+  <!-- Color tiles toggle -->
+  <div class="setting-row">
+    <div class="setting-label">
+      Գունավոր նիշեր փորձերի ցանկում
+      <span>Կանաչ / նարնջ ֆոն ամեն թվանշանի վրա</span>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="toggle-color-tiles">
+      <div class="toggle-track"></div>
+      <div class="toggle-thumb"></div>
+    </label>
+  </div>
+
+  <button class="start-btn" id="start-btn">Սկսել խաղը →</button>
+
+  <div class="rules">
+    <div class="rules-title">Կանոններ</div>
+    <div class="rule">
+      <div class="rule-chip chip-bull">●</div>
+      <div><strong style="color:var(--bull-c)">Կանաչ</strong> — ճիշտ թիվ, ճիշտ տեղ (Ցուլ 🐂)</div>
+    </div>
+    <div class="rule">
+      <div class="rule-chip chip-cow">●</div>
+      <div><strong style="color:var(--cow-c)">Նարնջ</strong> — ճիշտ թիվ, սխալ տեղ (Կով 🐄)</div>
+    </div>
+    <div class="rule" style="margin-top:6px;">
+      <div style="color:var(--text-dim);font-size:12px;">Բոլոր նիշերը տարբեր են։ Գուշակի՛ ծածուկ թիվը հնարավորինս քիչ փորձերով։</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GAME ══ -->
+<div id="game">
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-val" id="stat-steps">0</div>
+      <div class="stat-lbl">Փորձ</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat">
+      <div class="stat-val" id="stat-digits">—</div>
+      <div class="stat-lbl">Նիշ</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat">
+      <div class="stat-val" id="stat-best">—</div>
+      <div class="stat-lbl">Լավագույն</div>
+    </div>
+  </div>
+
+  <!-- End screen -->
+  <div id="end-screen">
+    <div class="end-emoji" id="end-emoji">🎉</div>
+    <div class="end-title" id="end-title"></div>
+    <div class="end-sub" id="end-sub"></div>
+    <div class="end-number" id="end-number"></div>
+    <div class="end-sub" id="end-steps"></div>
+    <button class="play-again-btn" id="play-again-btn">↩ Նորից խաղալ</button>
+  </div>
+
+  <!-- Active game -->
+  <div id="active-game">
+    <!-- Input -->
+    <div class="input-area">
+      <input class="guess-input" id="guess-input" type="text" inputmode="numeric"
+             placeholder="Գուշակի՛ …" maxlength="6" autocomplete="off" />
+      <button class="submit-btn" id="submit-btn" title="Ուղարկել">↵</button>
+    </div>
+    <div class="error-msg" id="error-msg"></div>
+
+    <!-- Action buttons -->
+    <div class="action-bar">
+      <button class="action-btn hint-btn" id="hint-btn">💡 Հուշում</button>
+      <button class="action-btn giveup-btn" id="giveup-btn">🏳 Հանձնվել</button>
+    </div>
+
+    <!-- Hint box -->
+    <div class="hint-box" id="hint-box">
+      <div class="hint-icon">💡</div>
+      <div class="hint-text" id="hint-text"></div>
+    </div>
+
+    <!-- History -->
+    <div class="history">
+      <div class="history-hdr">Փորձեր</div>
+      <div class="history-list" id="history-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  let secret = '', digits = 4, steps = 0, best = {};
+  let hintsUsed = 0, revealedPositions = [];
+
+  /* ── helpers ─────────────────────────────────────── */
+  function genSecret(n) {
+    const pool = [...'0123456789'];
+    const first = pool.splice(Math.floor(Math.random() * 9) + 1, 1)[0];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return first + pool.slice(0, n - 1).join('');
+  }
+
+  function evaluate(guess) {
+    let bulls = 0, cows = 0;
+    for (let i = 0; i < secret.length; i++) {
+      if (guess[i] === secret[i]) bulls++;
+      else if (secret.includes(guess[i])) cows++;
+    }
+    return { bulls, cows };
+  }
+
+  function validate(g) {
+    if (!/^\d+$/.test(g))            return 'Միայն թվեր մուտքագրեք';
+    if (g.length !== digits)          return `Պետք է ${digits} նիշ մուտքագրել`;
+    if (g[0] === '0')                 return 'Առաջին նիշը 0 չի կարող լինել';
+    if (new Set(g).size !== g.length) return 'Բոլոր նիշերը պետք է տարբեր լինեն';
+    return null;
+  }
+
+  /* ── DOM ─────────────────────────────────────────── */
+  const $setup    = document.getElementById('setup');
+  const $game     = document.getElementById('game');
+  const $active   = document.getElementById('active-game');
+  const $end      = document.getElementById('end-screen');
+  const $input    = document.getElementById('guess-input');
+  const $submit   = document.getElementById('submit-btn');
+  const $error    = document.getElementById('error-msg');
+  const $histList = document.getElementById('history-list');
+  const $statS    = document.getElementById('stat-steps');
+  const $statD    = document.getElementById('stat-digits');
+  const $statB    = document.getElementById('stat-best');
+  const $endEmoji = document.getElementById('end-emoji');
+  const $endTitle = document.getElementById('end-title');
+  const $endSub   = document.getElementById('end-sub');
+  const $endNum   = document.getElementById('end-number');
+  const $endSteps = document.getElementById('end-steps');
+  const $hintBtn  = document.getElementById('hint-btn');
+  const $giveupBtn= document.getElementById('giveup-btn');
+  const $hintBox  = document.getElementById('hint-box');
+  const $hintText = document.getElementById('hint-text');
+
+  /* ── digit picker ────────────────────────────────── */
+  document.querySelectorAll('.digit-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.digit-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      digits = parseInt(btn.dataset.d);
+    });
+  });
+
+  document.getElementById('start-btn').addEventListener('click', () => startGame(false));
+  document.getElementById('play-again-btn').addEventListener('click', () => startGame(true));
+
+  /* ── start / reset ───────────────────────────────── */
+  function startGame(keepDigits) {
+    if (!keepDigits) {
+      const a = document.querySelector('.digit-btn.active');
+      digits = a ? parseInt(a.dataset.d) : 4;
+    }
+    secret = genSecret(digits);
+    steps  = 0;
+    hintsUsed = 0;
+    revealedPositions = [];
+
+    $histList.innerHTML   = '';
+    $error.textContent    = '';
+    $input.value          = '';
+    $input.maxLength      = digits;
+    $input.placeholder    = '·'.repeat(digits);
+    $statS.textContent    = '0';
+    $statD.textContent    = digits;
+    $statB.textContent    = best[digits] ?? '—';
+    $hintBox.classList.remove('visible');
+    $hintBtn.disabled     = false;
+
+    $setup.style.display  = 'none';
+    $game.style.display   = 'flex';
+    $game.style.flexDirection = 'column';
+    $game.style.gap = '16px';
+    $end.style.display    = 'none';
+    $active.style.display = 'flex';
+    $active.style.flexDirection = 'column';
+    $active.style.gap     = '12px';
+
+    setTimeout(() => $input.focus(), 60);
+  }
+
+  /* ── submit guess ────────────────────────────────── */
+  function submitGuess() {
+    const g = $input.value.trim();
+    const err = validate(g);
+    if (err) {
+      $error.textContent = err;
+      $input.classList.remove('shake');
+      void $input.offsetWidth;
+      $input.classList.add('shake');
+      setTimeout(() => $input.classList.remove('shake'), 350);
+      return;
+    }
+    $error.textContent = '';
+    steps++;
+    $statS.textContent = steps;
+
+    const { bulls, cows } = evaluate(g);
+    addHistoryRow(g, bulls, cows);
+
+    $input.value = '';
+    $input.focus();
+    $hintBox.classList.remove('visible'); // hide hint after each guess
+
+    if (bulls === digits) {
+      if (!best[digits] || steps < best[digits]) {
+        best[digits] = steps;
+        try { localStorage.setItem('bc_best_' + digits, steps); } catch(e) {}
+      }
+      setTimeout(() => showEnd(true), 220);
+    }
+  }
+
+  /* ── history row ─────────────────────────────────── */
+  function addHistoryRow(g, bulls, cows) {
+    const colorTiles = document.getElementById('toggle-color-tiles').checked;
+
+    let numHTML;
+    if (colorTiles) {
+      const tiles = g.split('').map((ch, i) => {
+        const cls = secret[i] === ch ? 'bull' : secret.includes(ch) ? 'cow' : '';
+        return `<span class="dtile ${cls}">${ch}</span>`;
+      }).join('');
+      numHTML = `<div class="digit-tiles">${tiles}</div>`;
+    } else {
+      numHTML = `<span class="hist-plain">${g}</span>`;
+    }
+
+    const row = document.createElement('div');
+    row.className = 'hist-row';
+    row.innerHTML = `
+      <span class="hist-idx">${steps}</span>
+      ${numHTML}
+      <div class="hist-badges">
+        <span class="badge badge-bull"><span class="bdot bdot-bull"></span>${bulls} ճիշտ</span>
+        <span class="badge badge-cow"><span class="bdot bdot-cow"></span>${cows} առկա</span>
+      </div>`;
+    $histList.prepend(row);
+  }
+
+  /* ── hint ────────────────────────────────────────── */
+  $hintBtn.addEventListener('click', () => {
+    // find unrevealed positions
+    const unrevealed = [];
+    for (let i = 0; i < digits; i++) {
+      if (!revealedPositions.includes(i)) unrevealed.push(i);
+    }
+    if (!unrevealed.length) return;
+
+    const pos = unrevealed[Math.floor(Math.random() * unrevealed.length)];
+    revealedPositions.push(pos);
+    hintsUsed++;
+
+    const ord = ['1-ին', '2-րդ', '3-րդ', '4-րդ', '5-րդ', '6-րդ'][pos];
+    $hintText.innerHTML =
+      `💡 <strong>${ord}</strong> դիրքում կանգնած թիվն է՝ <strong>${secret[pos]}</strong>`;
+    $hintBox.classList.add('visible');
+
+    if (revealedPositions.length >= digits) {
+      $hintBtn.disabled = true;
+    }
+  });
+
+  /* ── give up ─────────────────────────────────────── */
+  $giveupBtn.addEventListener('click', () => {
+    showEnd(false);
+  });
+
+  /* ── end screen ──────────────────────────────────── */
+  function showEnd(won) {
+    $active.style.display = 'none';
+    $end.style.display    = 'flex';
+    $end.style.flexDirection = 'column';
+    $end.style.alignItems = 'center';
+    $end.style.gap = '14px';
+
+    if (won) {
+      $endEmoji.textContent = '🎉';
+      $endTitle.textContent = 'Հաղթե՛ցիր!';
+      $endTitle.style.color = 'var(--win)';
+      $endSub.textContent   = 'Թաքնված թիվն էր';
+      $endNum.className     = 'end-number win-num';
+      $endSteps.textContent = `${steps} փորձ` + (hintsUsed ? ` · ${hintsUsed} հուշում` : '');
+    } else {
+      $endEmoji.textContent = '🏳';
+      $endTitle.textContent = 'Հանձնվե՛ցիր…';
+      $endTitle.style.color = 'var(--danger)';
+      $endSub.textContent   = 'Ծածուկ թիվն էր';
+      $endNum.className     = 'end-number lose-num';
+      $endSteps.textContent = `${steps} փորձ արվեց`;
+    }
+    $endNum.textContent = secret;
+    $statB.textContent  = best[digits] ?? '—';
+  }
+
+  /* ── input wiring ────────────────────────────────── */
+  $submit.addEventListener('click', submitGuess);
+  $input.addEventListener('keydown', e => { if (e.key === 'Enter') submitGuess(); });
+  $input.addEventListener('input', () => {
+    $input.value = $input.value.replace(/\D/g, '').slice(0, digits);
+    $error.textContent = '';
+  });
+
+  /* ── restore best scores ─────────────────────────── */
+  [4, 5, 6].forEach(d => {
+    try {
+      const v = localStorage.getItem('bc_best_' + d);
+      if (v) best[d] = parseInt(v);
+    } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>
